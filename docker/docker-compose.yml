@@ -53,10 +53,9 @@ services:
       context: ..
       dockerfile: docker/Dockerfile.test
     container_name: nop_playwright_test_runner
-    depends_on:
-      - nopcommerce-aut
+    # The test runner boots its own local simulator; upstream nopCommerce is a reference only.
     environment:
-      - BASE_URL=http://nopcommerce-aut:80
+      - BASE_URL=http://localhost:5001
       - CI=true
       - HEADLESS=true
     volumes:

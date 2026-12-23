@@ -85,7 +85,7 @@ automation/
 │       └── api-customer-order.spec.ts # 8 tests: Simulator REST contracts with Ajv JSON Schema validation
 accessibility/
 └── tests/
-    └── accessibility.spec.ts          # 5 tests: axe-core audits (Homepage, Login, PDP, Cart, Register)
+    └── accessibility.spec.ts          # 5 tests: axe-core audits (Homepage, Login, PDP, Cart, Checkout)
 ```
 
 **Total Automated Tests:** **50**
@@ -97,19 +97,19 @@ accessibility/
 Automated testing is orchestrated via GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)):
 
 ```text
-GitHub Push / Pull Request (main, develop)
+GitHub Push (main, develop, fix/**) / Pull Request (main, develop) / Manual / Schedule
                      ↓
           1. Checkout Repository
                      ↓
-          2. Setup Node.js 20 LTS
+          2. Setup Node.js 22 LTS
                      ↓
           3. Install Dependencies (npm ci)
                      ↓
-          4. Run ESLint (npm run lint)
+          4. Install Playwright Chromium (npx playwright install --with-deps chromium)
                      ↓
-          5. Run TypeScript Check (npm run typecheck)
+          5. Run ESLint (npm run lint)
                      ↓
-          6. Install Playwright Chromium (npx playwright install --with-deps chromium)
+          6. Run TypeScript Check (npm run typecheck)
                      ↓
           7. Run 50 Playwright Tests (npx playwright test --project=chromium)
              (Simulator booted automatically with ALLOW_TEST_RESET=true)
@@ -117,14 +117,16 @@ GitHub Push / Pull Request (main, develop)
           8. Upload CI Artifacts (JUnit XML & Playwright HTML Report)
 ```
 
-CI test execution results and reports are retained as downloadable artifacts in each GitHub Actions run.
+CI test reports are retained for 14 days. If GitHub disables the workflow after repository inactivity, enable it from Actions before running again. Manual dispatch is available after the workflow definition reaches the default branch.
+
+The simulator uses shared in-memory state: tests run with one worker and fail on unsuccessful state reset. Do not increase workers or point this suite at upstream nopCommerce.
 
 ---
 
 ## 6. How to Run Locally
 
 ### Prerequisites
-- Node.js (v18 or higher)
+- Node.js 22.13+ LTS (matches the CI runtime and ESLint engine requirement)
 - npm (v9 or higher)
 - Git
 
@@ -132,7 +134,7 @@ CI test execution results and reports are retained as downloadable artifacts in 
 ```bash
 git clone https://github.com/deependrasinghhhh/End-to-End-QA-Engineering-Test-Architecture-Project.git
 cd End-to-End-QA-Engineering-Test-Architecture-Project
-npm install
+npm ci
 npx playwright install chromium
 ```
 

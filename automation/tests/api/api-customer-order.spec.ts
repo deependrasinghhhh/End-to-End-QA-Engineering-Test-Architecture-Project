@@ -5,12 +5,13 @@ import { CartApi } from '../../api/cart.api';
 import { OrderApi } from '../../api/order.api';
 import { TestDataGenerator } from '../../utils/test-data-generator';
 import Ajv from 'ajv';
+import addFormats from 'ajv-formats';
 import authSchema from '../../schemas/auth.schema.json';
 import productSchema from '../../schemas/product.schema.json';
 import orderSchema from '../../schemas/order.schema.json';
 
-const ajv = new Ajv({ strict: false });
-ajv.addFormat('email', () => true);
+const ajv = new Ajv({ allErrors: true });
+addFormats(ajv);
 const validateAuth = ajv.compile(authSchema);
 const validateProduct = ajv.compile(productSchema);
 const validateOrder = ajv.compile(orderSchema);
@@ -32,7 +33,8 @@ test.describe('API Contract & Functional Validation Suite @api', () => {
 
     // JSON Schema contract validation via Ajv
     const isValidSchema = validateAuth(body);
-    expect(isValidSchema).toBe(true);
+    expect(isValidSchema, JSON.stringify(validateAuth.errors)).toBe(true);
+    expect(validateAuth({ ...body, user: { ...body.user, email: 'invalid-email' } })).toBe(false);
   });
 
   test('API-02: [Simulator Contract] POST /api/auth/login negative validation with invalid password', async ({ request }) => {
@@ -130,25 +132,35 @@ test.describe('API Contract & Functional Validation Suite @api', () => {
     // 4. Delete item
     const delRes = await cartApi.deleteItem(addedItem.id);
     expect(delRes.status()).toBe(200);
+    const remaining = await cartApi.getCart();
+    expect(await remaining.json()).toMatchObject({ items: [], total: 0 });
   });
 
   test('API-07: [Simulator Contract] POST /api/checkout/orders places order and validates schema', async ({ request }) => {
     const orderApi = new OrderApi(request);
+    const cartApi = new CartApi(request);
+    const emptyOrder = await orderApi.createOrder();
+    expect(emptyOrder.status()).toBe(400);
+    expect(await emptyOrder.json()).toEqual({ error: 'Cart is empty' });
+
+    const addResponse = await cartApi.addItem(2, 2);
+    expect(addResponse.status()).toBe(201);
     const response = await orderApi.createOrder({
-      shippingMethod: 'Ground',
+      shippingMethod: 'NextDayAir',
       paymentMethod: 'Check / Money Order'
     });
-
     expect(response.status()).toBe(201);
     const order = await response.json();
-    expect(order.id).toBeTruthy();
-    expect(order.orderNumber).toMatch(/ORD-\d+/);
-    expect(order.status).toBe('Pending');
-    expect(order.total).toBeGreaterThan(0);
-
-    // JSON Schema contract validation via Ajv
-    const isValidSchema = validateOrder(order);
-    expect(isValidSchema).toBe(true);
+    expect(order.id).toBeGreaterThan(1042);
+    expect(order.orderNumber).toBe(`ORD-${order.id}`);
+    expect(order).toMatchObject({ status: 'Pending', subtotal: 3600, tax: 288, shipping: 40, total: 3928, shippingMethod: 'NextDayAir', paymentMethod: 'Check / Money Order' });
+    expect(order.items).toEqual([expect.objectContaining({ productId: 2, quantity: 2, unitPrice: 1800, total: 3600 })]);
+    expect(validateOrder(order), JSON.stringify(validateOrder.errors)).toBe(true);
+    const persisted = await orderApi.getOrderById(order.id);
+    expect(persisted.status()).toBe(200);
+    expect(await persisted.json()).toEqual(order);
+    const cart = await cartApi.getCart();
+    expect(await cart.json()).toMatchObject({ items: [], total: 0 });
   });
 
   test('API-08: [Simulator Contract] GET /api/admin/orders enforces authorization and rejects unauthenticated/unauthorized access', async ({ request }) => {

@@ -34,12 +34,10 @@ type NopCommerceFixtures = {
 
 export const test = baseTest.extend<NopCommerceFixtures>({
   resetSimulatorState: [async ({ request, baseURL }, use) => {
-    try {
-      const targetUrl = baseURL || 'http://localhost:5001';
-      await request.post(`${targetUrl}/api/test/reset`);
-    } catch {
-      // Graceful fallback if reset endpoint is not reachable/disabled
-    }
+    const targetUrl = baseURL || 'http://localhost:5001';
+    const response = await request.post(`${targetUrl}/api/test/reset`);
+    expect(response.ok(), `Simulator reset failed: HTTP ${response.status()} ${await response.text()}`).toBe(true);
+    expect(await response.json()).toMatchObject({ success: true });
     await use();
   }, { auto: true }],
   homePage: async ({ page }, use) => {

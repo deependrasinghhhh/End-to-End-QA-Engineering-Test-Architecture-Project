@@ -1,5 +1,5 @@
 # Playwright Containerized Test Execution Environment
-FROM mcr.microsoft.com/playwright:v1.49.1-jammy
+FROM mcr.microsoft.com/playwright:v1.63.0-noble
 
 WORKDIR /app
 
@@ -20,5 +20,5 @@ COPY performance/ ./performance/
 ENV CI=true
 ENV HEADLESS=true
 
-# Default execution: run smoke test suite
-CMD ["npx", "playwright", "test", "--grep", "@smoke"]
+# Default execution: run the same Chromium suite as GitHub Actions
+CMD ["npm", "test"]

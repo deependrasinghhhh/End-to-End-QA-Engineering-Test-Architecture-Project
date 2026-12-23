@@ -214,6 +214,7 @@
       "item": [
         {
           "name": "POST /api/checkout/orders",
+          "event": [{"listen":"test","script":{"type":"text/javascript","exec":["pm.test("Order created from a non-empty cart", () => { pm.response.to.have.status(201); const order = pm.response.json(); pm.expect(order.items).to.be.an("array").that.is.not.empty; pm.expect(order.total).to.equal(order.subtotal - order.discount + order.tax + order.shipping); pm.collectionVariables.set("orderId", order.id); });"]}}],
           "request": {
             "method": "POST",
             "header": [
@@ -235,9 +236,9 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{BASE_URL}}/api/orders/1042",
+              "raw": "{{BASE_URL}}/api/orders/{{orderId}}",
               "host": ["{{BASE_URL}}"],
-              "path": ["api", "orders", "1042"]
+              "path": ["api", "orders", "{{orderId}}"]
             }
           }
         }

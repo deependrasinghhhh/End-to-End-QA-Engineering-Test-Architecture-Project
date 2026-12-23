@@ -22,7 +22,7 @@ This Docker Compose environment is provided as an optional reference configurati
 |---|---|---|---|
 | `postgresql-qa` | `postgres:15-alpine` | PostgreSQL database for nopCommerce | `5432` |
 | `nopcommerce-aut` | `nopcommerce/nopcommerce:4.70.0` | Upstream nopCommerce container | `5000:80` |
-| `playwright-runner` | `docker/Dockerfile.test` | Optional containerized Playwright runner profile | N/A |
+| `playwright-runner` | `docker/Dockerfile.test` | Optional containerized Chromium runner against the local simulator | N/A |
 | `jenkins` | `jenkins/jenkins:lts-jdk17` | Optional local Jenkins controller | `8080` |
 
 ---
@@ -39,6 +39,14 @@ docker compose logs -f nopcommerce-aut
 # Stop containers
 docker compose down
 ```
+
+Run the isolated simulator suite in the test container (without starting upstream nopCommerce):
+
+```bash
+docker compose --profile test-runner run --rm playwright-runner
+```
+
+Update the Playwright image tag and the locked npm version together. This container path is not yet CI-verified.
 
 > [!NOTE]
 > For standard test runs, use `npm test`, which runs against the deterministic local staging simulator (`automation/staging-aut/server.js`).

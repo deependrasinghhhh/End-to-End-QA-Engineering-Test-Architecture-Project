@@ -7,7 +7,12 @@ function updateOrderStatus(orderId) {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ status: newStatus })
-  }).then(() => {
+  }).then(async response => {
+    if (!response.ok) {
+      const data = await response.json();
+      alert(data.error || 'Order status update failed');
+      return;
+    }
     alert('Order status updated to ' + newStatus);
     window.location.reload();
   });

@@ -117,7 +117,8 @@
 ### 4.1 POST `/api/checkout/orders`
 - **Description:** Finalizes the active cart into a confirmed order.
 - **Request Body:** `{"shippingMethod": "Ground", "paymentMethod": "Check / Money Order"}`
-- **Response:** `201 Created` (`id`, `orderNumber`, `status: "Pending"`).
+- **Response:** `201 Created` (`id`, `orderNumber`, `status: "Pending"`, line items, subtotal, tax, shipping and total calculated from the cart).
+- **Empty cart:** `400 Bad Request` with `{"error":"Cart is empty"}`. Shipping methods: `Ground` ($0), `2ndDayAir` ($20), `NextDayAir` ($40).
 
 ### 4.2 GET `/api/orders/:id`
 - **Description:** Retrieves detailed line items and shipping breakdown for an order.

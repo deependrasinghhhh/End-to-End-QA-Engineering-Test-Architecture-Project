@@ -12,7 +12,7 @@
 The `Jenkinsfile` in this directory provides a reference declarative Jenkins pipeline definition demonstrating how the Playwright Chromium test suites can be orchestrated in a self-hosted or local Jenkins controller.
 
 - It is an **optional reference** and is not the primary verified CI gate for this repository.
-- GitHub Actions (`.github/workflows/ci.yml`) is the active CI runner for pull requests and main branch builds.
+- GitHub Actions (`.github/workflows/ci.yml`) is the primary CI definition for pull requests and main branch builds.
 - It targets the deterministic local staging simulator on port 5001.
 
 ---
@@ -26,21 +26,13 @@ Jenkins Agent Trigger
          ↓
   1. [Checkout]
          ↓
-  2. [Install Dependencies] (npm install + npx playwright install chromium)
+  2. [Install Dependencies] (npm ci + Playwright Chromium and OS dependencies)
          ↓
-  3. [Environment Preparation] (Echo target BASE_URL)
+  3. [Static Checks] (ESLint + TypeScript)
          ↓
-  4. [API Tests] (playwright test --grep @api --project=chromium)
+  4. [Run Chromium Suite] (npm test, all 50 cases in one invocation)
          ↓
-  5. [Smoke Tests] (playwright test --grep @smoke --project=chromium)
-         ↓
-  6. [Regression Tests] (playwright test --grep @regression --project=chromium)
-         ↓
-  7. [Accessibility Checks] (axe-core audit on 5 pages, Chromium only)
-         ↓
-  8. [Generate Reports] (reports/junit.xml)
-         ↓
-  9. [Post Actions] (Archive reports/** and JUnit results)
+  5. [Post Actions] (Archive reports/** and JUnit results)
 ```
 
 ---
@@ -50,4 +42,4 @@ Jenkins Agent Trigger
 - **Browser Scope:** The pipeline runs tests against **Chromium only**. Cross-browser matrices (Firefox, WebKit, Mobile) are not configured in this pipeline.
 - **Reporting:** Uses standard JUnit XML test results archiving. Third-party Allure server publishing is not configured.
 - **Integrations:** Jira, Xray, Slack/Teams notifications, and remote cloud device grids are not wired into this pipeline definition.
-- **AUT Dependency:** Requires the staging simulator running on `http://localhost:5001` or managed as a background step.
+- **AUT Dependency:** Playwright automatically starts the staging simulator on `http://localhost:5001`. Agent must have Node.js 22.13+ and npm, plus permission to install Linux browser dependencies.

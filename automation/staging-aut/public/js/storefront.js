@@ -168,8 +168,19 @@ function nextStep(stepId) {
 }
 
 async function submitFinalOrder() {
-  const res = await fetch('/api/checkout/orders', { method: 'POST' });
+  const shippingMethod = document.querySelector('input[name=shippingoption]:checked').value.split('___')[0];
+  const paymentOption = document.querySelector('input[name=paymentmethod]:checked');
+  const paymentMethod = paymentOption.labels[0].textContent.trim();
+  const res = await fetch('/api/checkout/orders', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ shippingMethod, paymentMethod })
+  });
   const data = await res.json();
+  if (!res.ok) {
+    alert(data.error || 'Unable to create order');
+    return;
+  }
   window.location.href = '/checkout/completed/' + data.orderNumber;
 }
 

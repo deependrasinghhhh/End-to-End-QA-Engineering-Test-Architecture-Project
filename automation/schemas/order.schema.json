@@ -2,7 +2,18 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "OrderResponse",
   "type": "object",
-  "required": ["orderNumber", "status", "total"],
+  "required": [
+    "id",
+    "orderNumber",
+    "customerId",
+    "status",
+    "items",
+    "subtotal",
+    "tax",
+    "shipping",
+    "total",
+    "createdAt"
+  ],
   "properties": {
     "orderNumber": {
       "type": "string"
@@ -17,20 +28,53 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["productId", "quantity", "unitPrice"],
+        "required": [
+          "productId",
+          "quantity",
+          "unitPrice"
+        ],
         "properties": {
-          "productId": { "type": "integer" },
-          "name": { "type": "string" },
-          "quantity": { "type": "integer" },
-          "unitPrice": { "type": "number" }
+          "productId": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "unitPrice": {
+            "type": "number",
+            "minimum": 0
+          }
         }
-      }
+      },
+      "minItems": 1
     },
     "total": {
-      "type": "number"
+      "type": "number",
+      "minimum": 0
     },
     "createdAt": {
-      "type": "string"
+      "type": "string",
+      "format": "date-time"
+    },
+    "id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "subtotal": {
+      "type": "number",
+      "minimum": 0
+    },
+    "tax": {
+      "type": "number",
+      "minimum": 0
+    },
+    "shipping": {
+      "type": "number",
+      "minimum": 0
     }
   }
 }

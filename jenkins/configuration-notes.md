@@ -1,8 +1,8 @@
 # JENKINS CONFIGURATION & AGENT SETUP NOTES
 
 **Target Platform:** Jenkins LTS  
-**Executor Requirements:** Ubuntu 22.04 LTS / Debian 12 / Windows Server 2022  
-**Runtime:** Node.js v20.x or v22.x LTS  
+**Executor Requirements:** Linux agent with Playwright-supported system dependencies
+**Runtime:** Node.js v22.13+ LTS
 
 ---
 
@@ -44,4 +44,4 @@ The Jenkins pipeline produces JUnit XML test results at `reports/junit.xml`. The
 
 To prevent executor disk space exhaustion from stored video recordings, traces, and screenshots, the pipeline configures `buildDiscarder`:
 - **Retain builds:** 20 builds
-- **Artifact retention:** Keep artifacts for failed builds and the last 5 successful builds only.
+- **Artifact retention:** Follows retained builds; no separate artifact-count limit is configured.

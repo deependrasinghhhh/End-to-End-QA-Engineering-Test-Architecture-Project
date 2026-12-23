@@ -1128,7 +1128,8 @@ app.get('/checkout', (req, res) => {
 // Checkout Completed Page
 app.get('/checkout/completed/:orderNumber', (req, res) => {
   const num = req.params.orderNumber;
-  const order = state.orders.find(o => o.orderNumber === num) || state.orders[state.orders.length - 1];
+  const order = state.orders.find(o => o.orderNumber === num);
+  if (!order) return res.status(404).send('Order not found');
   const content = `
     <div class="page checkout-page order-completed-page">
       <div class="page-title"><h1>Thank you</h1></div>
@@ -1343,7 +1344,8 @@ app.get('/order/history', (req, res) => {
 // Order Details
 app.get('/orderdetails/:orderId', (req, res) => {
   const id = parseInt(req.params.orderId);
-  const order = state.orders.find(o => o.id === id) || state.orders[0];
+  const order = state.orders.find(o => o.id === id);
+  if (!order) return res.status(404).send('Order not found');
   const content = `
     <div class="page order-details-page">
       <div class="page-title"><h1>Order information # ${order.id}</h1></div>
@@ -1748,29 +1750,55 @@ app.delete('/api/cart/items/:id', (req, res) => {
 });
 
 app.post('/api/checkout/orders', (req, res) => {
-  const orderId = state.orders.length + 1043;
+  if (state.cart.length === 0) {
+    return res.status(400).json({ error: 'Cart is empty' });
+  }
+  const { shippingMethod = 'Ground', paymentMethod = 'Check / Money Order' } = req.body || {};
+  const shippingRates = { Ground: 0, '2ndDayAir': 20, NextDayAir: 40 };
+  if (!Object.hasOwn(shippingRates, shippingMethod)) {
+    return res.status(400).json({ error: 'Invalid shipping method' });
+  }
+  const items = state.cart.map(item => ({
+    productId: item.productId,
+    productName: item.name,
+    name: item.name,
+    quantity: item.quantity,
+    unitPrice: item.price,
+    total: Math.round(item.price * item.quantity * 100) / 100,
+    attributes: item.attributes || ''
+  }));
+  const round = amount => Math.round(amount * 100) / 100;
+  const subtotal = round(items.reduce((sum, item) => sum + item.total, 0));
+  const discount = state.appliedCoupon === 'DISCOUNT10' ? round(subtotal * 0.10) : 0;
+  const tax = round((subtotal - discount) * 0.08);
+  const shipping = shippingRates[shippingMethod];
+  const total = round(subtotal - discount + tax + shipping);
+  const user = state.activeSessionUser || state.users[0];
+  const orderId = Math.max(1042, ...state.orders.map(order => order.id)) + 1;
   const newOrder = {
     id: orderId,
     orderNumber: 'ORD-' + orderId,
     orderGuid: 'ord-guid-' + Date.now(),
-    customerId: 1,
-    customerEmail: 'customer@nopqa.local',
+    customerId: user.id,
+    customerEmail: user.email,
     date: new Date().toISOString().split('T')[0],
     status: 'Pending',
     paymentStatus: 'Pending',
     shippingStatus: 'Not yet shipped',
-    shippingMethod: 'Ground',
-    paymentMethod: 'Check / Money Order',
-    subtotal: 1200.00,
-    shipping: 0.00,
-    tax: 96.00,
-    orderTotal: 1296.00,
-    total: 1296.00,
+    shippingMethod,
+    paymentMethod,
+    subtotal,
+    discount,
+    shipping,
+    tax,
+    orderTotal: total,
+    total,
     createdAt: new Date().toISOString(),
-    items: [...state.cart]
+    items
   };
   state.orders.push(newOrder);
-  state.cart = []; // Empty cart
+  state.cart = [];
+  state.appliedCoupon = null;
   res.status(201).json(newOrder);
 });
 

@@ -54,8 +54,12 @@ test.describe('Automated Accessibility Testing (WCAG 2.1 Level AA) @a11y', () =>
   test('A11Y-05: One-Page Checkout WCAG 2.1 AA audit', async ({ page }) => {
     // Add item first so checkout doesn't redirect
     await page.goto('/');
+    const added = page.waitForResponse(response => response.url().includes('/addproducttocart/') && response.ok());
     await page.locator('.product-box-add-to-cart-button').first().click();
+    await added;
     await page.goto('/checkout');
+    await expect(page).toHaveURL(/\/checkout$/);
+    await expect(page.getByRole('heading', { name: 'Checkout', exact: true })).toBeVisible();
     
     const accessibilityScanResults = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
